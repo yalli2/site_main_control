@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <script>document.write('<script src="config.js?v=' + Date.now() + '"><\/script>');</script>
-<script src="catalog.js"></script>
+<script src="catalog.js?v=20261130"></script>
 <script src="https://yalli2.github.io/request_for_quotation/data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 <style>
@@ -274,13 +274,14 @@ function autoCat(n) {
   if (/hsk|chinese/.test(s)) return 'zh';
   if (/jap/.test(s)) return 'ja';
   if (/delf|french/.test(s)) return 'fr';
-  if (/latin|ital|arab|catal|russ|por_|german|korean/.test(s)) return 'lang';
-  if (/dainedu_(curriculum|intro|lms|budget)|lecture|marketing|my_site|site_main|dainers/.test(s)) return 'dainedu';
+  if (/^travel_(?!spanish_8w|guide)/.test(s)) return 'hr';
+  if (/latin|ital|arab|catal|russ|por_|german|korean|coreano/.test(s)) return 'lang';
+  if (/dainedu_(curriculum|intro|lms|budget|fare|fee|quot)|request_for|ceo_|lecture|marketing|my_site|site_main|dainers/.test(s)) return 'dainedu';
   if (/dele|gdu|aula|spa|spanish|eco_|flex|snult|1500_|metodo|hoyeon|fayston|jiyu|conjug|tuescuela|ibs_|oral|speaking|grammar_12w|sample_class|pinterest/.test(s)) return 'es';
   if (/eng|toeic|english|efe|makeget/.test(s)) return 'en';
-  if (/practice|apps|engines|maono|scribd|stock|etf|streamdeck/.test(s)) return 'tools';
+  if (/practice|apps|engines|maono|scribd|stock|etf|streamdeck|dashboard|craft|slack|_ai/.test(s)) return 'tools';
   if (/study|kastic|ksef|selfstudy|university|event4/.test(s)) return 'student';
-  if (/emotion|debt|inventos|frog|focus|enneagram|tarot|money|notes|speaking_mastery|growth|gpe|brain|saying/.test(s)) return 'hr';
+  if (/emotion|debt|inventos|frog|focus|enneagram|tarot|money|notes|speaking_mastery|growth|gpe|brain|saying|mbti|dp_|online_biz|retire|savings|chasm|improvement|public_speaking/.test(s)) return 'hr';
   if (/takamatsu|osaka|travel_guide/.test(s)) return 'life';
   return 'etc';
 }

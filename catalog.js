@@ -70,5 +70,50 @@ window.SMC_CATALOG = {
   "worldlanguage": ["세계 외국어 시험 총정리", "student"],
 
   /* 생활·여행 */
-  "takamatsu": ["다카마쓰 여행", "life"], "osaka_us": ["오사카 USJ 공략", "life"]
+  "takamatsu": ["다카마쓰 여행", "life"], "osaka_us": ["오사카 USJ 공략", "life"],
+
+  /* ── 2026-11-30 추가 ── */
+  /* 스페인어 */
+  "GdU_A1_B2": ["Gramática en Clase A1–B2", "es"], "GdU_B1_B2": ["Gramática en Clase B1–B2", "es"], "GdU_C1_C2": ["Gramática en Clase C1–C2", "es"],
+  "IGCSE": ["IGCSE Español 0530", "es"], "haewon_20261129": ["IGCSE 0530 스피킹 모의고사 (해원)", "es"],
+  "fayston_20261128": ["Unidad 3 Parte 2 시험 준비", "es"], "activas1": ["Activas A1.1", "es"],
+  "dalton_spanish_essay": ["스페인어 에세이 · 교육의 가치", "es"], "jiyu_spanish": ["Cancha de Verbos 동사 연습", "es"],
+  "tuescueladeespanol": ["Español paso a paso 입문·초급", "es"], "spanish_time": ["¿Qué hora es? 시간 표현", "es"],
+  "svc_app": ["Conjugador 동사 활용표 사전", "es"],
+
+  /* 영어 · 프랑스어 · 기타 외국어 */
+  "spanish-chapter5": ["English Grammar Lab", "en"], "delf_a1": ["DELF A1 대비", "fr"],
+  "coreano_basico": ["Coreano Básico 한국어 첫걸음", "lang"],
+
+  /* 다인에듀 운영 */
+  "request_for_quotation": ["기업·기관 교육 견적 (B2B)", "dainedu"], "dainedu_quot": ["개인 수강 요금·견적 (B2C)", "dainedu"],
+  "dainedu_fare": ["올패스 요금 산정", "dainedu"], "dainedu_fee": ["수업료 정산", "dainedu"], "Dainedu_Cost": ["수업료 정산 (구버전)", "dainedu"],
+  "ceo_dainedu": ["황부연 원장 이력", "dainedu"], "dainers_club": ["DAINER’S CLUB 데일리 뉴스", "dainedu"],
+
+  /* HR 프로그램 */
+  "Brain_Cross_Training": ["브레인 크로스트레이닝", "hr"], "eat_the_frog": ["퍼스트 바이트 (Eat That Frog)", "hr"], "enneagram": ["에니어그램 워크숍", "hr"],
+  "gpe": ["파워 앤 플로우 글로벌 정치경제", "hr"], "growth_playbook": ["그로스 컴파운드", "hr"], "mbti": ["타입 심포니 MBTI", "hr"],
+  "money_math": ["월급의 셈법 Payday Math", "hr"], "note_taking": ["스케치 싱킹 노트테이킹", "hr"], "useful_notes": ["노트 위브 Make Useful Notes", "hr"],
+  "powerful_focus": ["포커스 어퍼처", "hr"], "psychic-journey": ["MindGauge 심리검사", "hr"], "public_speaking": ["MIC LEADER 퍼블릭 스피킹", "hr"],
+  "self_improvement": ["마인드 리와이어", "hr"], "tarot": ["아르카나 78 HR 인사이트", "hr"], "tarot_card": ["타로 카드 상징 탐험", "hr"],
+  "money_rules": ["RICH RULES 부자들의 돈의 규칙", "hr"], "money_works": ["MONEY BASICS 9", "hr"], "easy_savings": ["SAVE SMART 절약 생활", "hr"],
+  "retire_49": ["RETIRE RICH LAB 은퇴소득", "hr"], "online_biz_7step": ["PASSION TO PROFIT 온라인 비즈니스 7단계", "hr"],
+  "online_biz_ideas_100": ["IDEA 100 온라인 비즈니스 아이디어", "hr"], "dp_handbook": ["DIGITAL SHELF 디지털 상품 기획", "hr"],
+  "dp_manual": ["LAUNCH LAB 디지털 상품 판매", "hr"], "dp_masterclass": ["PRODUCT 60 디지털 상품 창업", "hr"], "crossing_chasm": ["CHASM CROSSER 캐즘 마케팅", "hr"],
+  "travel_portuguese": ["포르투갈어 여행회화", "hr"], "travel_french": ["프랑스어 여행회화", "hr"], "travel_italian": ["이탈리아어 여행회화", "hr"],
+  "travel_czech": ["체코어 여행회화", "hr"], "travel_russian": ["러시아어 여행회화", "hr"], "travel_thai": ["태국어 여행회화", "hr"], "travel_vietnamese": ["베트남어 여행회화", "hr"],
+
+  /* 교과 수업 */
+  "psychology": ["The Psychology Book 심리학", "etc"], "business": ["The Business Book 경영학", "etc"],
+
+  /* 도구·연습 · 강의 */
+  "claude_dashboard": ["Claude 대시보드", "tools"], "logi_craft": ["Craft Lab 로지텍 크래프트", "tools"],
+  "mdh_ai_basic": ["MDHTech AI 실습실", "tools"], "slack_ai": ["Slack AI 에이전트 가이드", "tools"],
+  "scribd_language": ["세계 언어 문법책 검색", "tools"], "scribd_magazine": ["세계 잡지 검색", "tools"], "scribd_selfdev": ["자기개발 도서 검색", "tools"],
+
+  /* 학생·입시 */
+  "dongguk_univ": ["동국 전공 가이드", "student"],
+
+  /* 생활·여행 */
+  "osaka": ["오사카·교토 가족여행", "life"], "osaka_juyupass": ["오사카 주유패스 2일 코스", "life"], "japan_travel": ["일본 여행 플래너", "life"]
 };
