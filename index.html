@@ -1614,7 +1614,7 @@ const ACT = {
   fav: (el, e) => { e.stopPropagation(); const id = el.dataset.id; S.favs.has(id) ? S.favs.delete(id) : S.favs.add(id); LS.set('smc:favs', [...S.favs]); render(); },
   favOnly: () => { S.f.favOnly = !S.f.favOnly; render(); },
   layout: () => { S.f.layout = S.f.layout === 'table' ? 'cards' : 'table'; LS.set('smc:layout', S.f.layout); render(); },
-  reloadRepos: () => loadRepos(true),
+  reloadRepos: () => loadRepos(true).then(autoCheck),
   checkAll: () => runChecks(pagesSites()),
   bulkCheck: () => runChecks([...S.sel].map(id => S.repos.find(r => r.id === id)).filter(Boolean)),
   bulkGuard: () => guardBulk([...S.sel]), bulkUnguard: () => guardBulk([...S.sel], true),
@@ -1797,10 +1797,20 @@ document.addEventListener('keydown', e => {
 
 /* ---------------- 시작 ---------------- */
 renderNav(); renderTop(); render();
-loadRepos().then(() => {
-  const stale = pagesSites().filter(s => !S.checks[s.id] || Date.now() - (S.checks[s.id].t || 0) > 6 * 3600e3);
-  if (stale.length && stale.length <= 200) runChecks(stale.map(s => S.repos.find(r => r.id === s.id)));
-});
+/* 점검이 필요한 사이트: 점검 기록 없음 · 6시간 경과 · 가드 미설치로 기록된 지 10분 경과 · 점검 뒤 새 커밋(원본 캐시 5분 감안) */
+function staleSites() {
+  const now = Date.now();
+  return pagesSites().filter(s => {
+    const c = S.checks[s.id]; if (!c) return true;
+    const age = now - (c.t || 0), pushed = Date.parse(s.pushed || 0) || 0;
+    if (age > 6 * 3600e3) return true;
+    if (c.guard !== true && age > 10 * 60e3) return true;
+    if (pushed && c.t < pushed + 5 * 60e3 && now > pushed + 5 * 60e3) return true;
+    return false;
+  });
+}
+function autoCheck() { const stale = staleSites(); if (stale.length) runChecks(stale.map(s => S.repos.find(r => r.id === s.id)).filter(Boolean)); }
+loadRepos().then(autoCheck);
 initFirebase();
 </script>
 </body>
