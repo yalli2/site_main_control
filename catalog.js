@@ -88,7 +88,7 @@ window.SMC_CATALOG = {
   /* 다인에듀 운영 */
   "request_for_quotation": ["기업·기관 교육 견적 (B2B)", "dainedu"], "dainedu_quot": ["개인 수강 요금·견적 (B2C)", "dainedu"],
   "dainedu_fare": ["올패스 요금 산정", "dainedu"], "dainedu_fee": ["수업료 정산", "dainedu"], "Dainedu_Cost": ["수업료 정산 (구버전)", "dainedu"],
-  "ceo_dainedu": ["황부연 원장 이력", "dainedu"], "dainers_club": ["DAINER’S CLUB 데일리 뉴스", "dainedu"],
+  "ceo_dainedu": ["황부연 원장 이력", "dainedu"], "lifelong_education_2027": ["2027 평생학습 강사 모집 레이더", "dainedu"], "dainers_club": ["DAINER’S CLUB 데일리 뉴스", "dainedu"],
 
   /* HR 프로그램 */
   "Brain_Cross_Training": ["브레인 크로스트레이닝", "hr"], "eat_the_frog": ["퍼스트 바이트 (Eat That Frog)", "hr"], "enneagram": ["에니어그램 워크숍", "hr"],
