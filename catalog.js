@@ -103,6 +103,11 @@ window.SMC_CATALOG = {
   "travel_portuguese": ["포르투갈어 여행회화", "hr"], "travel_french": ["프랑스어 여행회화", "hr"], "travel_italian": ["이탈리아어 여행회화", "hr"],
   "travel_czech": ["체코어 여행회화", "hr"], "travel_russian": ["러시아어 여행회화", "hr"], "travel_thai": ["태국어 여행회화", "hr"], "travel_vietnamese": ["베트남어 여행회화", "hr"],
 
+  "be_interesting": ["SPARK 흥미로운 사람 되기", "hr"], "life_skills": ["SKILL UP 일과 생활의 기술", "hr"], "procrast_wb": ["TAKE BACK 미루기 셀프 코칭", "hr"],
+  "talk_anyone": ["TALK BRIDGE 대화 프로그램", "hr"], "deep_work": ["DEEP MODE 몰입 업무", "hr"], "cheat_sheets": ["LIFE CHEAT CODE 삶의 17영역", "hr"],
+  "one_thing": ["FIRST DOMINO 단 하나에 집중", "hr"], "tough_people": ["COOL HEAD 까다로운 사람 대처", "hr"], "stop_procrast": ["DO IT NOW 미루기 탈출", "hr"],
+  "4hour_week": ["NEW RICH LAB 일하는 방식 재설계", "hr"], "win_friends": ["PEOPLE CRAFT 카네기 인간관계", "hr"], "storybrand": ["STORY BRAND 7 브랜드 메시지", "hr"],
+
   /* 교과 수업 */
   "psychology": ["The Psychology Book 심리학", "etc"], "business": ["The Business Book 경영학", "etc"],
 
