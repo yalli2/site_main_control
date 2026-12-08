@@ -7,6 +7,7 @@ window.SMC_CATALOG = {
   "dele_a1": ["DELE A1 대비", "es"], "dele_a2": ["DELE A2 대비", "es"], "dele_b1": ["DELE B1 대비", "es"], "dele_b2": ["DELE B2 대비", "es"],
   "dele_c1": ["DELE C1 대비", "es"], "dele_c2": ["DELE C2 대비", "es"],
   "dainedu_dele_b1": ["다인에듀 DELE B1 교재", "es"], "dainedu_dele_b2": ["다인에듀 DELE B2 교재", "es"],
+  "dainedu_dele_c1": ["다인에듀 DELE C1 교재", "es"], "dainedu_dele_c2": ["다인에듀 DELE C2 교재", "es"],
   "gdu_basico": ["Gramática del Uso 초급", "es"], "gdu_intermedio": ["Gramática del Uso 중급", "es"], "gdu_avanzado": ["Gramática del Uso 고급", "es"],
   "GdU": ["Gramática del Uso (Unidad)", "es"],
   "flex_dainedu": ["다인에듀 FLEX 스페인어", "es"], "snult_dainedu": ["다인에듀 SNULT 스페인어", "es"],
