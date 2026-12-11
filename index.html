@@ -203,6 +203,34 @@ const CATS = {
 };
 const GCOLORS = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#ef4444', '#8b5cf6', '#84cc16', '#0ea5e9', '#f97316'];
 const RESULTS = { visit: ['방문', 'b-pri'], allowed: ['허용', 'b-ok'], admin: ['관리자', 'b-ok'], denied: ['거부', 'b-bad'] };
+/* 유입 경로: 가드가 저장한 ref(이전 페이지 주소)·ua로 어디서 들어왔는지 분류 */
+const REF_RULES = [
+  [/(^|\.)dainedu\.net$|creatorlink/i, '🏫 다인에듀 홈페이지'], [/hablemoscoreano/i, '🇰🇷 Hablemos Coreano'],
+  [/kakao|kakaocdn|daum\.net$/i, '💬 카카오·다음'], [/(^|\.)google\./i, '🔍 구글'], [/naver\.com$|naver\.me$/i, '🟢 네이버'],
+  [/youtube\.com$|youtu\.be$/i, '▶️ 유튜브'], [/instagram\.com$/i, '📸 인스타그램'], [/facebook\.com$|fb\.com$/i, '📘 페이스북'],
+  [/bing\.com$/i, '🔍 Bing'], [/classin/i, '🎓 ClassIn'], [/(^|\.)t\.co$|twitter\.com$|x\.com$/i, '🐦 X(트위터)'],
+  [/band\.us$/i, '🎵 밴드'], [/claude\.ai$|claudeusercontent/i, '🤖 Claude'], [/github\.com$/i, '🐙 GitHub']
+];
+function refSource(l) {
+  const ref = String(l.ref || ''), ua = String(l.ua || '');
+  if (!ref) {
+    if (/KAKAOTALK/i.test(ua)) return { key: 'kakao', label: '💬 카카오톡 (앱 안)' };
+    if (/Instagram/i.test(ua)) return { key: 'insta', label: '📸 인스타그램 (앱 안)' };
+    if (/FBAN|FBAV/i.test(ua)) return { key: 'fb', label: '📘 페이스북 (앱 안)' };
+    if (/NAVER\(inapp/i.test(ua)) return { key: 'naverapp', label: '🟢 네이버 (앱 안)' };
+    return { key: 'direct', label: '⌨️ 직접 입력·즐겨찾기' };
+  }
+  let u; try { u = new URL(ref); } catch { return { key: 'etc:' + ref.slice(0, 60), label: '🌐 ' + ref.slice(0, 60) }; }
+  const host = u.hostname.replace(/^www\./, '');
+  if (host === OWNER + '.github.io') {
+    const from = decodeURIComponent(u.pathname.split('/')[1] || '').toLowerCase();
+    if (from === String(l.site || '').toLowerCase()) return { key: 'self', label: '↪️ 같은 사이트 안에서 이동' };
+    if (from === 'my_site') return { key: 'mysite', label: '🗂 사이트 모음(my_site)' };
+    return { key: 'gh:' + from, label: '🔗 내 다른 사이트: ' + (from ? siteTitle(from) : '첫 화면') };
+  }
+  for (const [re, lb] of REF_RULES) if (re.test(host)) return { key: lb, label: lb };
+  return { key: 'host:' + host, label: '🌐 ' + host };
+}
 const REASONS = { notmember: '미등록 계정', suspended: '정지된 계정', expired: '기간 만료', nosite: '사이트 권한 없음', contract: '소속 계약 기간 외·정지' };
 
 /* ---------------- 상태 ---------------- */
@@ -227,7 +255,7 @@ const S = {
   sel: new Set(), drawer: null, logLimit: 300,
   f: { q: '', cat: 'all', mode: 'all', guard: 'all', sort: 'pushed', all: false, layout: LS.get('smc:layout', 'table'), favOnly: false },
   uf: { q: '', group: 'all', status: 'all', org: 'all' },
-  lf: { q: '', site: 'all', result: 'all' },
+  lf: { q: '', site: 'all', result: 'all' }, sf: { q: '', sort: 'visits', zero: false },
   of: { q: '', status: 'all', type: 'all' }, osel: new Set(), pkTab: 'pkg', pq: '', mxTab: 'org', mx: {}
 };
 document.documentElement.dataset.theme = LS.get('smc:theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -530,7 +558,7 @@ async function guardBulk(ids, remove = false) {
 /* ---------------- 라우팅 & 레이아웃 ---------------- */
 const NAV = [
   ['dashboard', '📊', '대시보드'], ['sites', '🌐', '사이트'], ['users', '👤', '회원'], ['groups', '🧩', '그룹(반)'], ['orgs', '🏢', '업체(기관)'], ['packages', '📦', '패키지·프로그램'], ['approve', '✅', '일괄 승인'],
-  ['requests', '📨', '접근 요청'], ['logs', '📜', '접속 기록'], ['setup', '⚙️', '설치·설정'], ['help', '❓', '사용 안내']
+  ['requests', '📨', '접근 요청'], ['logs', '📜', '접속 기록'], ['stats', '📊', '사이트별 통계'], ['setup', '⚙️', '설치·설정'], ['help', '❓', '사용 안내']
 ];
 function go(v) { location.hash = v; }
 window.addEventListener('hashchange', () => { S.view = location.hash.slice(1) || 'dashboard'; S.sel.clear(); $('#side').classList.remove('open'); renderNav(); renderTop(); render(); window.scrollTo(0, 0); });
@@ -1397,21 +1425,70 @@ VIEWS.logs = () => {
   if (!S.admin) return needLoginCard('접속 기록');
   const f = S.lf, q = f.q.trim().toLowerCase();
   let list = S.logs;
-  if (q) list = list.filter(l => (l.email + ' ' + l.path + ' ' + l.site + ' ' + siteTitle(l.site)).toLowerCase().includes(q));
+  if (q) list = list.filter(l => (l.email + ' ' + l.path + ' ' + l.site + ' ' + siteTitle(l.site) + ' ' + (l.ref || '') + ' ' + refSource(l).label).toLowerCase().includes(q));
   if (f.site !== 'all') list = list.filter(l => l.site === f.site);
   if (f.result !== 'all') list = list.filter(l => l.result === f.result);
   const sitesInLogs = uniq(S.logs.map(l => l.site)).sort();
   const people = uniq(list.map(l => l.email)).length;
-  return `<div class="toolbar"><div class="search"><input id="lq" placeholder="이메일·사이트·경로 검색" value="${esc(f.q)}" data-in="lq"></div>
+  return `<div class="toolbar"><div class="search"><input id="lq" placeholder="이메일·사이트·경로·유입 경로 검색" value="${esc(f.q)}" data-in="lq"></div>
     <select class="f" data-chg="ldays">${[1, 7, 30, 90].map(d => `<option value="${d}" ${S.logDays === d ? 'selected' : ''}>최근 ${d}일</option>`).join('')}</select>
     <select class="f" data-chg="lsite"><option value="all">모든 사이트</option>${sitesInLogs.map(s => `<option value="${esc(s)}" ${f.site === s ? 'selected' : ''}>${esc(siteTitle(s))}</option>`).join('')}</select>
     <select class="f" data-chg="lresult"><option value="all">모든 결과</option>${Object.entries(RESULTS).map(([k, v]) => `<option value="${k}" ${f.result === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>
     <span style="flex:1"></span><button class="btn" data-act="reloadLogs">🔄</button><button class="btn" data-act="exportLogs">⬇️ CSV</button><button class="btn bad" data-act="purgeLogs">🧹 오래된 기록 정리</button></div>
     <div class="small muted" style="margin:-4px 0 10px">${S.logsLoaded ? `${list.length}건 · 이용자 ${people}명` : '불러오는 중…'}</div>
-    ${list.length ? `<div class="card" style="overflow:auto"><table class="tb"><thead><tr><th>시각</th><th>결과</th><th>사이트</th><th>계정</th><th class="hide-m">경로</th><th class="hide-m">사유</th><th></th></tr></thead><tbody>
-      ${list.slice(0, S.logLimit).map(l => `<tr><td class="small muted" style="white-space:nowrap">${fmtDT(l.ts)}</td><td>${resultTag(l)}</td><td>${esc(siteTitle(l.site))}</td><td class="b">${esc(l.email)}</td><td class="hide-m small muted ellip" style="max-width:240px">${esc(l.path)}</td><td class="hide-m small">${REASONS[l.reason] || esc(l.reason || '')}</td>
+    ${list.length ? `<div class="card" style="overflow:auto"><table class="tb"><thead><tr><th>시각</th><th>결과</th><th>사이트</th><th>계정</th><th class="hide-m">경로</th><th>유입 경로</th><th class="hide-m">사유</th><th></th></tr></thead><tbody>
+      ${list.slice(0, S.logLimit).map(l => `<tr><td class="small muted" style="white-space:nowrap">${fmtDT(l.ts)}</td><td>${resultTag(l)}</td><td>${esc(siteTitle(l.site))}</td><td class="b">${esc(l.email)}</td><td class="hide-m small muted ellip" style="max-width:240px">${esc(l.path)}</td><td class="small ellip" style="max-width:220px" title="${esc(l.ref || '이전 페이지 정보 없음')}">${esc(refSource(l).label)}</td><td class="hide-m small">${REASONS[l.reason] || esc(l.reason || '')}</td>
       <td style="text-align:right">${l.result === 'denied' && l.email !== 'anonymous' ? `<button class="btn sm" data-act="grantFromLog" data-email="${esc(l.email)}" data-site="${esc(l.site)}">허용</button>` : ''}</td></tr>`).join('')}</tbody></table>
       ${list.length > S.logLimit ? `<div style="padding:12px;text-align:center"><button class="btn" data-act="moreLogs">더 보기 (${list.length - S.logLimit}건 남음)</button></div>` : ''}</div>` : `<div class="card empty"><div class="e">📜</div>${S.logsLoaded ? '기록이 없어요' : '불러오는 중…'}</div>`}`;
+};
+
+/* ---------- 사이트별 통계 ---------- */
+function siteStats() {
+  const m = {};
+  const row = id => m[id] || (m[id] = { id, visits: 0, denied: 0, members: new Set(), anon: 0, last: 0, src: {}, srcLabel: {}, pages: {} });
+  S.logs.forEach(l => {
+    if (!l.site || l.result === 'admin') return;
+    const r = row(l.site), d = tsDate(l.ts), t = d ? d.getTime() : 0;
+    if (l.result === 'denied') { r.denied++; return; }
+    r.visits++; if (t > r.last) r.last = t;
+    if (l.email && l.email !== 'anonymous') r.members.add(l.email); else r.anon++;
+    const sc = refSource(l); r.src[sc.key] = (r.src[sc.key] || 0) + 1; r.srcLabel[sc.key] = sc.label;
+    const pg = (l.path || '/').replace(new RegExp('^/' + l.site.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/?', 'i'), '/') || '/';
+    r.pages[pg] = (r.pages[pg] || 0) + 1;
+  });
+  return m;
+}
+const topN = (obj, n) => Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, n);
+VIEWS.stats = () => {
+  if (!S.admin) return needLoginCard('사이트별 통계');
+  const sf = S.sf || (S.sf = { q: '', sort: 'visits', zero: false });
+  const st = siteStats();
+  let list = (sf.zero ? uniq([...pagesSites().map(s => s.id), ...Object.keys(st)]) : Object.keys(st))
+    .map(id => st[id] || { id, visits: 0, denied: 0, members: new Set(), anon: 0, last: 0, src: {}, srcLabel: {}, pages: {} });
+  const q = sf.q.trim().toLowerCase();
+  if (q) list = list.filter(r => (r.id + ' ' + siteTitle(r.id)).toLowerCase().includes(q));
+  const sorters = { visits: (a, b) => b.visits - a.visits, people: (a, b) => (b.members.size + b.anon) - (a.members.size + a.anon), last: (a, b) => b.last - a.last, denied: (a, b) => b.denied - a.denied, name: (a, b) => siteTitle(a.id).localeCompare(siteTitle(b.id), 'ko') };
+  list.sort(sorters[sf.sort] || sorters.visits);
+  const all = Object.values(st), totV = all.reduce((a, r) => a + r.visits, 0), totD = all.reduce((a, r) => a + r.denied, 0);
+  const totM = uniq(all.flatMap(r => [...r.members])).length, totA = all.reduce((a, r) => a + r.anon, 0);
+  const srcAll = {}, srcLb = {}; all.forEach(r => Object.entries(r.src).forEach(([k, v]) => { srcAll[k] = (srcAll[k] || 0) + v; srcLb[k] = r.srcLabel[k]; }));
+  const srcTop = topN(srcAll, 8), smax = srcTop.length ? srcTop[0][1] : 1;
+  const capped = S.logs.length >= 5000;
+  const fmtLast = t => t ? fmtDT({ seconds: t / 1000 }) : '—';
+  return `<div class="toolbar"><div class="search"><input id="stq" placeholder="사이트 검색" value="${esc(sf.q)}" data-in="stq"></div>
+    <select class="f" data-chg="ldays">${[1, 7, 30, 90].map(d => `<option value="${d}" ${S.logDays === d ? 'selected' : ''}>최근 ${d}일</option>`).join('')}</select>
+    <select class="f" data-chg="ssort">${[['visits', '방문 많은 순'], ['people', '방문자 많은 순'], ['last', '최근 방문 순'], ['denied', '거부 많은 순'], ['name', '이름순']].map(([k, v]) => `<option value="${k}" ${sf.sort === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-chg="szero" ${sf.zero ? 'checked' : ''}> 방문 없는 사이트도 보기</label>
+    <span style="flex:1"></span><button class="btn" data-act="reloadLogs">🔄</button><button class="btn" data-act="exportStats">⬇️ CSV</button></div>
+    <div class="small muted" style="margin:-4px 0 10px">${S.logsLoaded ? `최근 ${S.logDays}일 · 방문 ${totV}건 · 로그인 방문자 ${totM}명 · 비로그인 방문 ${totA}건 · 거부 ${totD}건${capped ? ' · ⚠️ 최근 5,000건까지만 집계' : ''} · 관리자 접속 제외 · 같은 사람이 같은 페이지를 다시 열면 브라우저 세션당 1회로 셈` : '불러오는 중…'}</div>
+    <div class="card pad" style="margin-bottom:14px"><h3 class="t">🧭 전체 유입 경로</h3>${srcTop.length ? srcTop.map(([k, v]) => `<div class="hbar"><span class="n">${esc(srcLb[k])}</span><span class="tr"><span class="fl" style="width:${v / smax * 100}%;display:block"></span></span><span class="v">${v}</span></div>`).join('') : '<div class="empty small">아직 기록이 없어요</div>'}</div>
+    ${list.length ? `<div class="card" style="overflow:auto"><table class="tb"><thead><tr><th>사이트</th><th style="text-align:right">방문</th><th style="text-align:right">로그인 방문자</th><th style="text-align:right" class="hide-m">비로그인</th><th style="text-align:right" class="hide-m">거부</th><th>주요 유입 경로</th><th class="hide-m">많이 본 페이지</th><th class="hide-m">최근 방문</th><th></th></tr></thead><tbody>
+      ${list.map(r => `<tr><td class="b ellip" style="max-width:220px" title="${esc(r.id)}">${esc(siteTitle(r.id))}</td><td style="text-align:right"><b>${r.visits}</b></td><td style="text-align:right">${r.members.size}</td><td style="text-align:right" class="hide-m">${r.anon}</td><td style="text-align:right;${r.denied ? 'color:var(--bad)' : ''}" class="hide-m">${r.denied}</td>
+        <td class="small">${topN(r.src, 3).map(([k, v]) => `<div class="ellip" style="max-width:240px">${esc(r.srcLabel[k])} <span class="muted">${v}</span></div>`).join('') || '<span class="muted">—</span>'}</td>
+        <td class="hide-m small muted">${topN(r.pages, 2).map(([pg, v]) => `<div class="ellip" style="max-width:200px" title="${esc(pg)}">${esc(pg)} · ${v}</div>`).join('') || '—'}</td>
+        <td class="hide-m small muted" style="white-space:nowrap">${fmtLast(r.last)}</td>
+        <td style="text-align:right"><button class="btn sm" data-act="statsToLogs" data-site="${esc(r.id)}">기록</button></td></tr>`).join('')}</tbody></table></div>`
+      : `<div class="card empty"><div class="e">📊</div>${S.logsLoaded ? '이 기간에 방문 기록이 없어요' : '불러오는 중…'}</div>`}`;
 };
 
 /* ---------- 설치·설정 ---------- */
@@ -1693,8 +1770,10 @@ const ACT = {
   reqDeny: async el => { if (!needAdmin()) return; await fx().deleteDoc(dref('requests', el.dataset.id)); toast('거절했어요'); },
   reqApproveAll: async () => { if (!(await confirmBox(`${S.requests.length}건을 모두 승인할까요?`, '모두 승인'))) return; for (const r of [...S.requests]) await approveRequest(r.id); },
   // 기록
+  statsToLogs: el => { S.lf.site = el.dataset.site; S.lf.result = 'all'; S.lf.q = ''; go('logs'); },
+  exportStats: () => { const st = siteStats(); const rows = [['site', 'title', 'visits', 'members', 'anonymous', 'denied', 'top_sources', 'top_pages', 'last_visit']]; Object.values(st).sort((a, b) => b.visits - a.visits).forEach(r => rows.push([r.id, siteTitle(r.id), r.visits, r.members.size, r.anon, r.denied, topN(r.src, 3).map(([k, v]) => r.srcLabel[k].replace(/^\S+\s/, '') + ' ' + v).join(' / '), topN(r.pages, 3).map(([pg, v]) => pg + ' ' + v).join(' / '), r.last ? new Date(r.last).toISOString() : ''])); download(`site_stats_${S.logDays}d_${today()}.csv`, toCSV(rows), 'text/csv'); },
   reloadLogs: () => loadLogs(), moreLogs: () => { S.logLimit += 500; render(); },
-  exportLogs: () => { const rows = [['time', 'result', 'site', 'email', 'path', 'reason', 'ua']]; S.logs.forEach(l => rows.push([tsDate(l.ts)?.toISOString() || '', l.result, l.site, l.email, l.path, l.reason || '', l.ua || ''])); download(`access_logs_${today()}.csv`, toCSV(rows), 'text/csv'); },
+  exportLogs: () => { const rows = [['time', 'result', 'site', 'email', 'path', 'source', 'referrer', 'reason', 'ua']]; S.logs.forEach(l => rows.push([tsDate(l.ts)?.toISOString() || '', l.result, l.site, l.email, l.path, refSource(l).label.replace(/^\S+\s/, ''), l.ref || '', l.reason || '', l.ua || ''])); download(`access_logs_${today()}.csv`, toCSV(rows), 'text/csv'); },
   purgeLogs: async () => {
     if (!needAdmin()) return;
     const days = await modal({ title: '🧹 오래된 기록 정리', body: '<p style="margin-top:0">며칠보다 오래된 기록을 삭제할까요? (무료 한도 절약)</p><select class="f" id="pd"><option value="30">30일</option><option value="90" selected>90일</option><option value="180">180일</option></select>', actions: [{ label: '취소', value: null }, { label: '삭제', cls: 'bad', run: bg => +$('#pd', bg).value }] });
@@ -1759,7 +1838,7 @@ const CHG = {
   bulkGroup: async el => { if (!el.value || !needAdmin()) return; await fx().updateDoc(dref('groups', el.value), { sites: fx().arrayUnion(...S.sel) }); toast(`${S.groups[el.value].name}에 ${S.sel.size}개 사이트 추가`, 'ok'); el.value = ''; },
   fcat: el => { S.f.cat = el.value; render(); }, fmode: el => { S.f.mode = el.value; render(); }, fguard: el => { S.f.guard = el.value; render(); }, fsort: el => { S.f.sort = el.value; render(); }, fall: el => { S.f.all = el.checked; render(); },
   ugroup: el => { S.uf.group = el.value; render(); }, ustatus: el => { S.uf.status = el.value; render(); },
-  ldays: el => loadLogs(+el.value), lsite: el => { S.lf.site = el.value; render(); }, lresult: el => { S.lf.result = el.value; render(); },
+  ldays: el => loadLogs(+el.value), ssort: el => { S.sf.sort = el.value; render(); }, szero: el => { S.sf.zero = el.checked; render(); }, lsite: el => { S.lf.site = el.value; render(); }, lresult: el => { S.lf.result = el.value; render(); },
   reqGroup: el => { if (el.value) approveRequest(el.dataset.id, el.value); },
   reqOrg: el => { if (el.value) approveRequest(el.dataset.id, null, el.value); },
   uorg: el => { S.uf.org = el.value; render(); },
@@ -1784,7 +1863,7 @@ document.addEventListener('change', e => {
 let inT;
 document.addEventListener('input', e => {
   const el = e.target; const k = el.dataset && el.dataset.in; if (!k) return;
-  clearTimeout(inT); inT = setTimeout(() => { if (k === 'sq') S.f.q = el.value; if (k === 'uq') S.uf.q = el.value; if (k === 'lq') S.lf.q = el.value; if (k === 'oq') S.of.q = el.value; if (k === 'pq') S.pq = el.value; render(); }, 120);
+  clearTimeout(inT); inT = setTimeout(() => { if (k === 'sq') S.f.q = el.value; if (k === 'uq') S.uf.q = el.value; if (k === 'lq') S.lf.q = el.value; if (k === 'stq') { S.sf = S.sf || { q: '', sort: 'visits', zero: false }; S.sf.q = el.value; } if (k === 'oq') S.of.q = el.value; if (k === 'pq') S.pq = el.value; render(); }, 120);
 });
 let gKey = 0;
 document.addEventListener('keydown', e => {
@@ -1792,7 +1871,7 @@ document.addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === '/') { const s = $('#sq,#uq,#lq'); if (s) { e.preventDefault(); s.focus(); } else { go('sites'); setTimeout(() => $('#sq') && $('#sq').focus(), 80); e.preventDefault(); } return; }
   if (e.key === 'g') { gKey = Date.now(); return; }
-  if (Date.now() - gKey < 800) { const m = { d: 'dashboard', s: 'sites', u: 'users', r: 'requests', l: 'logs', p: 'groups' }[e.key]; if (m) go(m); gKey = 0; }
+  if (Date.now() - gKey < 800) { const m = { d: 'dashboard', s: 'sites', u: 'users', r: 'requests', l: 'logs', p: 'groups', t: 'stats' }[e.key]; if (m) go(m); gKey = 0; }
 });
 
 /* ---------------- 시작 ---------------- */
