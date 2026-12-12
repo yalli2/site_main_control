@@ -13,8 +13,9 @@
   var CHAT = {
     enabled: true,
     endpoint: 'https://dainedu-chat.buyeon-hwang.workers.dev',  // Cloudflare Worker 주소 (예: https://dainedu-chat.계정.workers.dev) — 비어 있으면 챗봇이 나타나지 않아요
-    only: ['confusing_spanish'],  // 시범 운영 중 — 비우면 전체 사이트, 저장소 이름을 넣으면 그 사이트에서만
-    off: ['site_main_control', 'spanish_verb', 'dainedu_budget', 'dainedu_fee', 'dainedu_cost', 'ceo_dainedu', 'my_site'],
+    only: [],                // 비우면 전체 사이트, 저장소 이름을 넣으면 그 사이트에서만
+    langOnly: true,          // true면 어학(언어) 사이트에서만 — 전체 사이트로 넓히려면 false
+    off: ['site_main_control', 'spanish_verb', 'dainedu_budget', 'dainedu_fee', 'dainedu_cost', 'ceo_dainedu', 'my_site', 'publish_basic_grammar', 'japan_travel'],
     daily: 60                // 한 기기에서 하루에 보낼 수 있는 질문 수
   };
 
@@ -62,7 +63,7 @@
     if (/jlpt|^jap_|japanese|japan_/.test(s) && !/travel/.test(s)) return 'ja';
     if (/delf|french|francais/.test(s)) return 'fr';
     if (/toeic|english|^eng_|efe|makegethave/.test(s)) return 'en';
-    if (/spanish|^spa_|^dele|^gdu|^aula|espanol|español|^1500_|^flex|^snult|^eco_a1|^metodo|^activas|^igcse|fayston|hoyeon|jiyu|^dis_/.test(s)) return 'es';
+    if (/spanish|^spa_|^dele|^gdu|^aula|espanol|español|^1500_|^flex|^snult|^eco_a1|^metodo|^activas|^igcse|fayston|hoyeon|jiyu|^dis_|^mira_|^vivos_|bfhs|inventos|^kcis_spanish/.test(s)) return 'es';
     if (/russian/.test(s)) return 'ru'; if (/latin/.test(s)) return 'la'; if (/italian/.test(s)) return 'it';
     if (/arabic/.test(s)) return 'ar'; if (/catalan/.test(s)) return 'ca'; if (/portug|^por_/.test(s)) return 'pt';
     if (/coreano|hablemos/.test(s)) return 'ko';
@@ -77,6 +78,10 @@
       if (k) { name = C[k][0]; cat = C[k][1]; }
     } catch (e) {}
     var lang = attr('data-chat-lang') || attr('data-speak-lang') || (['es', 'en', 'zh', 'ja', 'fr'].indexOf(cat) >= 0 ? cat : guessLang(SITE));
+    if (!lang && (!cat || cat === 'etc')) { // 이름으로 모르면 페이지 제목으로 한 번 더
+      var tt = (document.title || '').toLowerCase(), TL = { es: /스페인어|spanish|español/, en: /영어|english/, zh: /중국어|chinese|中文|汉语/, ja: /일본어|japanese|日本語/, fr: /프랑스어|french|français/, ko: /coreano|korean/ };
+      for (var k2 in TL) if (TL[k2].test(tt)) { lang = k2; break; }
+    }
     if (!cat) cat = lang ? 'lang' : 'etc';
     return { cat: cat, lang: lang || '', name: name || document.title || SITE };
   }
@@ -186,6 +191,8 @@
   function build() {
     if (window.SV_CONFIG || document.querySelector('.cb-fab')) return; // 자체 챗봇이 있는 사이트
     info = siteInfo();
+    var isLang = !!info.lang || ['es', 'en', 'zh', 'ja', 'fr', 'lang'].indexOf(info.cat) >= 0;
+    if (CHAT.langOnly && !isLang) return;
     HOST = document.createElement('div');
     HOST.id = 'dain-chat';
     document.body.appendChild(HOST);

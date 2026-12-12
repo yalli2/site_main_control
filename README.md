@@ -90,6 +90,7 @@
 |---|---|
 | 서버 | `worker/chat-worker.js` — Cloudflare Worker 1개를 모든 사이트가 함께 사용 |
 | 켜기 | `chat.js` 맨 위 `CHAT.endpoint`에 Worker 주소를 넣으면 켜져요 (비어 있으면 아무 데도 안 나타남) |
+| 적용 범위 | 지금은 `CHAT.langOnly = true` → **어학 사이트에만** (저장소 이름·카탈로그 분류·페이지 제목으로 판단). 전체로 넓히려면 `false` |
 | 시범 운영 | `CHAT.only = ['confusing_spanish']`처럼 넣으면 그 사이트에서만 |
 | 사이트별 끄기 | 가드 줄에 `data-chat="off"` 또는 `CHAT.off` 목록에 추가 |
 | 전체 긴급 정지 | Worker 변수 `CHAT_OFF=1` (코드 수정 없이 즉시) |
