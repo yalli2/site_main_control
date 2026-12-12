@@ -8,7 +8,8 @@
  *   [Text]   PER_MINUTE          = 10   (선택, 한 사람이 1분에 보낼 수 있는 질문 수)
  *   [Text]   CHAT_OFF            = 1    (선택, 넣으면 모든 사이트 챗봇이 잠시 멈춤)
  *
- * 요청:  POST { site, name, cat, lang, uiLang, title, page, selection, messages:[{role,content}] }
+ * 요청:  POST { site, name, cat, lang, uiLang, title, page, selection, persona, messages:[{role,content}] }
+ *        persona = 사이트 자체 챗봇의 이름·말투 (예: '너의 이름은 후안샘 봇…', 500자까지)
  *        (spanish_verb의 기존 형식 { messages, context } 도 그대로 받아요)
  * 응답:  { reply }
  */
@@ -121,11 +122,13 @@ export default {
     const title = clean(b.title, 150);
     const page = clean(b.page || b.context, 6000);
     const selection = clean(b.selection, 800);
+    const persona = clean(b.persona, 500);
 
     const system = [
       BASE,
       roleFor(cat, lang),
       SITE_EXTRA[site] || '',
+      persona ? `이 사이트 챗봇 설정(이름·말투): ${persona}` : '',
       `사이트: ${name || site || '(알 수 없음)'}${title ? ` — 페이지 제목: ${title}` : ''}\n화면 언어: ${LANG_NAMES[uiLang] || uiLang}`,
       selection ? `사용자가 화면에서 선택한 부분: "${selection}"` : '',
       page ? `<page>\n${page}\n</page>` : '',

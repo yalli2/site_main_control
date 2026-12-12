@@ -192,7 +192,8 @@
   var R, fab, pn, bd, ta, go, selBox, chipsBox, info, open = false, busy = false;
 
   function build() {
-    if (window.SV_CONFIG || document.querySelector('.cb-fab')) return; // 자체 챗봇이 있는 사이트
+    // 자체 챗봇(Profe Búho·후안샘 봇·구동사 도우미 등)이 있는 사이트는 그 챗봇만 남겨요
+    if (window.SV_CONFIG || window.DAIN_CHAT || window.BA_CONFIG || document.querySelector('.cb-fab, .chatfab, [data-own-chat]')) return;
     info = siteInfo();
     var isLang = !!info.lang || ['es', 'en', 'zh', 'ja', 'fr', 'lang'].indexOf(info.cat) >= 0;
     if (CHAT.langOnly && !isLang) return;
@@ -233,6 +234,7 @@
       }
     });
     renderAll();
+    setTimeout(function () { if (document.querySelector('.cb-fab, .chatfab, [data-own-chat]') && HOST) HOST.remove(); }, 2500); // 늦게 뜨는 자체 챗봇 대비
   }
 
   function toggle(v) {
@@ -294,7 +296,7 @@
   }
 
   /* 사이트 이름·분류를 알기 위해 catalog.js를 먼저 읽어요(없어도 작동) */
-  function ready(fn) { if (document.body) fn(); else document.addEventListener('DOMContentLoaded', fn); }
+  function ready(fn) { if (document.readyState === 'complete') fn(); else window.addEventListener('load', fn); } // 사이트 자체 챗봇이 먼저 그려진 뒤 판단
   function start() {
     if (window.SMC_CATALOG) return ready(build);
     var s = document.createElement('script');
