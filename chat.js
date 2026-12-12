@@ -37,7 +37,10 @@
 
   /* ---------------- 언어 ---------------- */
   var NL = (navigator.language || 'ko').toLowerCase();
-  var UI = /^ko/.test(NL) ? 'ko' : /^es/.test(NL) ? 'es' : 'en';
+  /* 사이트별 챗봇 화면 언어 고정 (방문자 브라우저 언어와 관계없이) — 가드 줄의 data-chat-ui="es"로도 지정 가능 */
+  var SITE_UI = { coreano_basico: 'es', coreano: 'es', hablemoscoreano: 'es' };
+  var UI = attr('data-chat-ui') || SITE_UI[SITE] || (/^ko/.test(NL) ? 'ko' : /^es/.test(NL) ? 'es' : 'en');
+  if (!/^(ko|es|en)$/.test(UI)) UI = 'en';
   var TX = {
     ko: { title: 'AI 도우미', sub: '이 페이지 내용으로 답해요', ph: '궁금한 것을 물어보세요…', send: '보내기', clear: '새 대화', close: '닫기',
       hello: '안녕하세요! 이 페이지를 공부하다가 궁금한 점을 물어보세요. 화면에서 문장을 **드래그해서 선택**하고 물어보면 그 부분을 설명해 줘요.',
@@ -267,7 +270,7 @@
     busy = true; go.disabled = true;
 
     var msgs = history.map(function (m) {
-      return { role: m.role, content: m.sel ? '[선택한 부분: "' + m.sel + '"]\n' + m.content : m.content };
+      return { role: m.role, content: m.sel ? '[' + T.sel + ': "' + m.sel + '"]\n' + m.content : m.content };
     });
     fetch(ENDPOINT, {
       method: 'POST',

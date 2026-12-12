@@ -244,7 +244,7 @@
       var c = document.createElement('script');
       c.src = BASE + 'chat.js?v=' + Math.floor(Date.now() / 600000); c.async = true;
       c.setAttribute('data-site', rawSite);
-      ['data-chat-lang', 'data-speak-lang'].forEach(function (k) { if (me && me.getAttribute(k)) c.setAttribute(k, me.getAttribute(k)); });
+      ['data-chat-lang', 'data-speak-lang', 'data-chat-ui'].forEach(function (k) { if (me && me.getAttribute(k)) c.setAttribute(k, me.getAttribute(k)); });
       (document.head || ROOT).appendChild(c);
     } catch (e) {}
   }
