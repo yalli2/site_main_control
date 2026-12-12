@@ -12,8 +12,8 @@
 
   var CHAT = {
     enabled: true,
-    endpoint: '',            // Cloudflare Worker 주소 (예: https://dainedu-chat.계정.workers.dev) — 비어 있으면 챗봇이 나타나지 않아요
-    only: [],                // 비우면 전체 사이트, 저장소 이름을 넣으면 그 사이트에서만
+    endpoint: 'https://dainedu-chat.buyeon-hwang.workers.dev',  // Cloudflare Worker 주소 (예: https://dainedu-chat.계정.workers.dev) — 비어 있으면 챗봇이 나타나지 않아요
+    only: ['confusing_spanish'],  // 시범 운영 중 — 비우면 전체 사이트, 저장소 이름을 넣으면 그 사이트에서만
     off: ['site_main_control', 'spanish_verb', 'dainedu_budget', 'dainedu_fee', 'dainedu_cost', 'ceo_dainedu', 'my_site'],
     daily: 60                // 한 기기에서 하루에 보낼 수 있는 질문 수
   };
