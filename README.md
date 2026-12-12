@@ -78,6 +78,33 @@
 - 언어 지정: 가드 줄에 `data-speak-lang="es"` 처럼 지정 (자동 인식이 틀릴 때)
 - 🏆 전체 리그(로그인)는 Firestore `speak_users`를 써요 — 보안 규칙을 다시 게시해야 작동해요. 👥 우리 반은 규칙 없이 바로 작동해요.
 
+## 💬 AI 도우미 (chat.js)
+
+가드(`guard.js`)가 설치된 **모든 사이트** 오른쪽 아래에 💬 **AI 도우미** 버튼이 자동으로 생겨요. 학생이 지금 보고 있는 화면 내용(그리고 드래그해서 선택한 문장)을 함께 보내서, **그 페이지에 맞춰** 답해요.
+
+```
+사이트(chat.js) ──질문 + 화면 내용──▶ Cloudflare Worker (API 키 보관) ──▶ Claude (Haiku)
+```
+
+| 항목 | 내용 |
+|---|---|
+| 서버 | `worker/chat-worker.js` — Cloudflare Worker 1개를 모든 사이트가 함께 사용 |
+| 켜기 | `chat.js` 맨 위 `CHAT.endpoint`에 Worker 주소를 넣으면 켜져요 (비어 있으면 아무 데도 안 나타남) |
+| 시범 운영 | `CHAT.only = ['confusing_spanish']`처럼 넣으면 그 사이트에서만 |
+| 사이트별 끄기 | 가드 줄에 `data-chat="off"` 또는 `CHAT.off` 목록에 추가 |
+| 전체 긴급 정지 | Worker 변수 `CHAT_OFF=1` (코드 수정 없이 즉시) |
+| 역할 | 카탈로그 분류(es·en·zh·ja·fr·lang → 언어 튜터, hr → 코치, tools → 사용법 코치 …)에 따라 자동 |
+| 사이트 맞춤 설명 | `worker/chat-worker.js`의 `SITE_EXTRA`에 저장소 이름별로 추가 |
+| 남용 방지 | 허용 도메인만, 1인 1분 10회(Worker), 기기당 하루 60회(chat.js), Anthropic 콘솔 월 사용 한도 |
+| 자체 챗봇 사이트 | `spanish_verb`는 자체 챗봇(Profe Búho)이 있어서 공통 버튼은 숨기고, 같은 Worker 주소를 `js/config.js`에 넣어 써요 |
+
+### Worker 설치 (약 10분)
+1. Anthropic 콘솔(console.anthropic.com) → API Keys → 키 발급, Billing → **월 사용 한도(Spend limit)** 설정
+2. Cloudflare 가입 → Workers & Pages → Create → Worker 이름 `dainedu-chat` → Deploy
+3. Edit code → `worker/chat-worker.js` 내용 전체 붙여 넣기 → Deploy
+4. Settings → Variables and Secrets → **Secret** `ANTHROPIC_API_KEY` 추가 → Deploy
+5. 주소(`https://dainedu-chat.계정.workers.dev`)를 `chat.js`의 `CHAT.endpoint`에 넣기
+
 ## 파일 구성
 
 | 파일 | 설명 |
@@ -89,6 +116,8 @@
 | `firestore.rules` | Firestore 보안 규칙 템플릿 |
 | `speak.js` | 🎙 말하기 연습 모듈 (가드가 어학 사이트에 자동으로 불러옴) |
 | `speak.html` | 🎙 말하기 리그 · 반 관리 (선생님용) |
+| `chat.js` | 💬 AI 도우미 (가드가 모든 사이트에 자동으로 불러옴) |
+| `worker/chat-worker.js` | AI 도우미 서버 코드 (Cloudflare Worker에 붙여 넣기) |
 
 ## 알아 두세요
 - 공개 저장소의 원본 파일은 GitHub 저장소 페이지에서 누구나 볼 수 있습니다. 가드는 **사이트 화면 접속**을 관리합니다. 완전한 비밀이 필요한 자료는 저장소를 비공개로 두세요.

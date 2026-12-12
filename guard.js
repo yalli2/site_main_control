@@ -236,7 +236,20 @@
     } catch (e) {}
   }
 
-  loadScript(BASE + 'config.js?v=' + Math.floor(Date.now() / 300000)).then(function () { loadSpeak(); start(); }, function () { clearTimeout(loadingTimer); unlock(); });
+  /* 💬 AI 도우미(chat.js) — 모든 사이트 오른쪽 아래. 끄기: 이 스크립트에 data-chat="off" 또는 config options.chat:false (설정은 chat.js 맨 위) */
+  function loadChat() {
+    try {
+      var o = (window.SMC_CONFIG && window.SMC_CONFIG.options) || {};
+      if (o.chat === false || (me && me.getAttribute('data-chat') === 'off') || window.__DAIN_CHAT__) return;
+      var c = document.createElement('script');
+      c.src = BASE + 'chat.js?v=' + Math.floor(Date.now() / 600000); c.async = true;
+      c.setAttribute('data-site', rawSite);
+      ['data-chat-lang', 'data-speak-lang'].forEach(function (k) { if (me && me.getAttribute(k)) c.setAttribute(k, me.getAttribute(k)); });
+      (document.head || ROOT).appendChild(c);
+    } catch (e) {}
+  }
+
+  loadScript(BASE + 'config.js?v=' + Math.floor(Date.now() / 300000)).then(function () { loadSpeak(); loadChat(); start(); }, function () { clearTimeout(loadingTimer); unlock(); });
 
   function start() {
     var cfg = window.SMC_CONFIG;
