@@ -415,9 +415,16 @@ function subscribeAdmin() {
   unsubs.push(F.onSnapshot(F.collection(db, 'packages'), s => { S.cpkgs = {}; s.forEach(d => S.cpkgs[d.id] = d.data()); render(); }, onErr));
   unsubs.push(F.onSnapshot(F.collection(db, 'requests'), s => {
     S.requests = []; s.forEach(d => S.requests.push({ id: d.id, ...d.data() }));
-    S.requests.sort((a, b) => (b.ts?.seconds || 0) - (a.ts?.seconds || 0)); renderNav(); render();
+    S.requests.sort((a, b) => (b.ts?.seconds || 0) - (a.ts?.seconds || 0)); renderNav(); render(); syncInbox();
   }, onErr));
   loadLogs();
+}
+// 홈 화면 위젯용 공개 요약: 대기 건수와 마지막 요청의 사이트·시각만 (이름·이메일 없음)
+function syncInbox() {
+  if (!S.admin) return;
+  const { F, db } = S.fb, top = S.requests[0];
+  F.setDoc(F.doc(db, 'inbox', 'requests'), { pending: S.requests.length, lastAt: top?.ts || null, lastSite: top?.site || '' })
+    .catch(e => console.warn('inbox', e));
 }
 async function loadLogs(days = S.logDays) {
   if (!S.admin) return;
@@ -1542,6 +1549,17 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
       allow create: if verified() && request.resource.data.email == myEmail()
         && request.resource.data.message.size() <= 300;
+    }
+    // 홈 화면 위젯용 요청 요약: 누구나 읽기(건수·사이트·시각만), 방금 요청을 보낸 본인은 +1만, 관리자 쓰기
+    match /inbox/{d} {
+      allow read: if true;
+      allow write: if isAdmin();
+      allow update: if verified() && d == 'requests'
+        && exists(/databases/$(database)/documents/requests/$(request.resource.data.lastSite + '__' + myEmail()))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pending', 'lastAt', 'lastSite'])
+        && request.resource.data.pending == resource.data.get('pending', 0) + 1
+        && request.resource.data.lastAt == request.time
+        && request.resource.data.lastSite is string && request.resource.data.lastSite.size() < 100;
     }
     // 🎙 말하기 연습(speak.js): 점수 — 본인만 쓰기(한 번에 +300 XP 이내), 로그인 회원은 순위표로 읽기
     function speakName() { return request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40; }

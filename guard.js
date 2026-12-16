@@ -453,7 +453,11 @@
           F.setDoc(F.doc(db, 'requests', SITE + '__' + email), {
             site: SITE, siteTitle: title, email: email, name: user.displayName || '', reason: reason,
             message: ((document.getElementById('smc-rq') || {}).value || '').slice(0, 300), status: 'pending', ts: F.serverTimestamp()
-          }).then(function () { msg(t('requested'), true); }, function () { msg(t('alreadyRequested'), true); });
+          }).then(function () {
+            msg(t('requested'), true);
+            // 홈 화면 위젯용 대기 건수(이름·이메일 없음) +1 — 관리 콘솔이 열릴 때마다 실제 건수로 다시 맞춤
+            F.updateDoc(F.doc(db, 'inbox', 'requests'), { pending: F.increment(1), lastAt: F.serverTimestamp(), lastSite: SITE }).catch(function () {});
+          }, function () { msg(t('alreadyRequested'), true); });
         });
       }, 0);
     }
